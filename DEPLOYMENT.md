@@ -1,26 +1,24 @@
-# StudyShelf Deployment
+# StudyShelf deployment
 
-## Overview
+## Live services
 
 | Part | Host | Status | URL |
 |---|---|---|---|
-| Backend (`api/`) | Render (Web Service) | Live | https://studyshelf-p155.onrender.com |
-| Database | PostgreSQL, hosted online (TODO: Neon or Supabase) | TODO: confirm with `/resources` | private |
-| Frontend (`client/`) | TODO | Not yet deployed | TODO |
+| Backend (`api/`) | Render Web Service | Live | https://studyshelf-p155.onrender.com |
+| Database | Hosted PostgreSQL (provider not recorded) | Live | Private |
+| Frontend (`client/`) | Vercel | Live | https://studyshelf-delta.vercel.app |
 
-## Backend (`api/`)
+## Backend (`api/`) — Render
 
-### 1. Database
-Local development uses a PostgreSQL database on localhost. The live app needs an online one.
+### Database
 
-1. Create an online PostgreSQL project and copy its connection string.
-2. From `api/`, apply the migrations to it:
+The deployed API uses a hosted PostgreSQL database. Set `DATABASE_URL` in the Render service's environment to its connection string, then apply the committed Prisma migrations from `api/`:
 
 ```bash
-DATABASE_URL='<online-connection-string>' npx prisma migrate deploy
+npx prisma migrate deploy
 ```
 
-### 2. Render settings
+### Service configuration
 
 | Setting | Value |
 |---|---|
@@ -31,32 +29,45 @@ DATABASE_URL='<online-connection-string>' npx prisma migrate deploy
 | Start Command | `npm run start:prod` |
 | Instance Type | Free |
 
-The `build` script is `prisma generate && nest build`, because the generated Prisma client is not committed to Git.
+The `build` script runs `prisma generate && nest build`; the generated Prisma client is produced during deployment.
 
-### 3. Environment variables
+### Environment variables
 
 | Key | Purpose |
 |---|---|
-| `DATABASE_URL` | Online database connection string |
-| `JWT_SECRET` | Signs login tokens |
-| `NODE_VERSION` | `26.14.0` |
-| `CLIENT_URL` | Frontend address allowed by CORS (add after the frontend is deployed) |
+| `DATABASE_URL` | Hosted PostgreSQL connection string |
+| `JWT_SECRET` | Private secret used to sign login tokens |
+| `NODE_VERSION` | Node.js runtime version (`26.14.0`) |
+| `CLIENT_URL` | Frontend origin allowed by the API's CORS configuration: `https://studyshelf-delta.vercel.app` |
 
-Real values are never committed. See `api/.env.example`.
+Configure these values in Render's environment settings. Do not commit credentials. For local development, see `api/.env.example`.
 
-### 4. Check the deployment
-- `GET /` returns `Hello World!`
-- `GET /resources` returns a list (empty on a new database)
+### Verify the API
 
-## Frontend (`client/`)
+- `GET /` returns `Hello World!`.
+- `GET /resources` returns the available resources (an empty list for a new database).
 
-To be completed when the frontend is deployed.
+## Frontend (`client/`) — Vercel
+
+The Vercel project is deployed from the repository's `client/` directory. Configure the project with:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `client` |
+| Framework preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment variable | `VITE_API_URL=https://studyshelf-p155.onrender.com` |
+
+The `client/vercel.json` rewrite sends application routes to `index.html` so client-side routing works on direct navigation and refresh.
 
 ## Issues resolved
 
-| Problem | Cause | Fix |
+| Problem | Cause | Resolution |
 |---|---|---|
-| `Cannot find module dist/app.module.js` (local production run) | Incomplete build output | Deleted `dist` and `*.tsbuildinfo`, set `incremental` to `false`, rebuilt |
-| Live server could not use the local database | `localhost` on Render means Render's own machine | Used an online database |
-| `Missing script: "build"` on Render | Render was not building from `api/` | Set Root Directory to `api` |
-| `Cannot find module '@nestjs/jwt'` on Render | Package missing from `api/package.json` | Installed it inside `api/` |
+| Local production run failed with `Cannot find module dist/app.module.js` | Incomplete or stale build output | Removed generated `dist` and `*.tsbuildinfo` files, disabled TypeScript incremental output, and rebuilt |
+| The deployed server could not connect to the local database | `localhost` on Render refers to the Render instance | Configured the API to use a hosted PostgreSQL database |
+| Render reported `Missing script: "build"` | The service was building from the wrong directory | Set the service root directory to `api` |
+| Render reported `Cannot find module '@nestjs/jwt'` | The dependency was missing from `api/package.json` | Added `@nestjs/jwt` to the API dependencies |
+
+No separate frontend deployment issue is recorded.
