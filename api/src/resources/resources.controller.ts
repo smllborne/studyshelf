@@ -17,4 +17,10 @@ export class ResourcesController {
   findAll(@Query('search') search?: string, @Query('topic') topic?: string) {
     return this.resourcesService.findAll(search, topic);
   }
+
+  @Get('recommended')
+  @UseGuards(AuthGuard)
+  recommend(@Req() req: {userId: number}){
+    return this.resourcesService.recommend(req.userId);
+  }
 }
