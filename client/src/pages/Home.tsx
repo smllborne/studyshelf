@@ -34,21 +34,12 @@ export default function Home() {
     }
   }
 
-  function logout() {
-    localStorage.removeItem('token');
-    navigate('/login');
-  }
+  
 
   return (
     <main>
       <h1>StudyShelf</h1>
-      <nav>
-        {loggedIn ? (
-          <button onClick={logout}>Log out</button>
-        ) : (
-          <Link to="/login">Log in</Link>
-        )}
-      </nav>
+      
 
       <input
         placeholder="Search by title"

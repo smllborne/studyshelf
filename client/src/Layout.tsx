@@ -15,6 +15,7 @@ export default function Layout() {
         <strong>StudyShelf</strong>
         <NavLink to="/">Browse</NavLink>
         <NavLink to="/my-list">My list</NavLink>
+<NavLink to="/add">Add resource</NavLink>
         {loggedIn ? (
           <button onClick={logout}>Log out</button>
         ) : (
