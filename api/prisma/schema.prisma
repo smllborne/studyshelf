@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int             @id @default(autoincrement())
+  name         String
+  email        String          @unique
+  passwordHash String
+  resources    Resource[]
+  saved        SavedResource[]
+  createdAt    DateTime        @default(now())
+}
+
+model Resource {
+  id          Int             @id @default(autoincrement())
+  title       String
+  url         String
+  topic       String
+  description String
+  authorId    Int
+  author      User            @relation(fields: [authorId], references: [id])
+  savedBy     SavedResource[]
+  createdAt   DateTime        @default(now())
+}
+
+model SavedResource {
+  userId     Int
+  resourceId Int
+  isRead     Boolean  @default(false)
+  user       User     @relation(fields: [userId], references: [id])
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  savedAt    DateTime @default(now())
+
+  @@id([userId, resourceId])
+}
