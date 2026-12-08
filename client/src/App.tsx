@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import MyList from './pages/MyList';
 import AuthPage from './pages/AuthPage';
 import Home from './pages/Home';
 
@@ -8,6 +9,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/my-list" element={<MyList />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
       </Routes>
     </BrowserRouter>
