@@ -8,6 +8,7 @@ import { JwtModule } from '@nestjs/jwt'
   controllers: [AuthController],
 imports:[
   JwtModule.registerAsync({
+    global: true,
     useFactory: () => ({
       secret:process.env.JWT_SECRET,
       signOptions:{expiresIn: "1d"},
